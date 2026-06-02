@@ -1,0 +1,103 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap");
+
+:root {
+  --tg-bg: #ffffff;
+  --tg-text: #1c1c1e;
+  --tg-hint: #8a8a8e;
+  --tg-link: #c25b7c;
+  --tg-button: #c25b7c;
+  --tg-button-text: #ffffff;
+  --tg-secondary-bg: #f5f1ee;
+  --accent: #c25b7c;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #root { margin: 0; height: 100%; }
+body {
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+}
+
+.app { max-width: 520px; margin: 0 auto; padding-bottom: 72px; }
+
+.header {
+  padding: 18px 16px 8px;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.header h1 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 28px; font-weight: 600; margin: 0; letter-spacing: 0.2px;
+}
+.header .sub { color: var(--tg-hint); font-size: 13px; }
+
+/* Категории */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px 12px; }
+.chip {
+  white-space: nowrap; border: none; cursor: pointer;
+  background: var(--tg-secondary-bg); color: var(--tg-text);
+  padding: 7px 14px; border-radius: 999px; font-size: 13px;
+}
+.chip.active { background: var(--accent); color: #fff; }
+
+/* Каталог */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+.card {
+  background: var(--tg-secondary-bg); border-radius: var(--radius);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.card .img { aspect-ratio: 1; background: #e9e2dd center/cover no-repeat; }
+.card .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card .title { font-size: 14px; line-height: 1.25; }
+.card .price { font-weight: 600; font-size: 15px; }
+.card .row { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+.card .stock-out { color: var(--tg-hint); font-size: 12px; }
+
+.btn {
+  border: none; cursor: pointer; border-radius: 10px;
+  background: var(--accent); color: #fff; font-size: 14px;
+  padding: 8px 12px; font-weight: 500;
+}
+.btn:disabled { opacity: 0.45; }
+.btn.ghost { background: transparent; color: var(--accent); padding: 6px; }
+.btn.block { width: 100%; padding: 14px; font-size: 16px; border-radius: 12px; }
+
+/* Корзина / списки */
+.list { padding: 8px 16px; display: flex; flex-direction: column; gap: 10px; }
+.line {
+  display: flex; gap: 12px; align-items: center;
+  background: var(--tg-secondary-bg); border-radius: var(--radius); padding: 10px;
+}
+.line .thumb { width: 56px; height: 56px; border-radius: 12px; background: #e9e2dd center/cover; flex: none; }
+.line .grow { flex: 1; min-width: 0; }
+.line .qty { display: flex; align-items: center; gap: 10px; }
+.qtybtn { width: 28px; height: 28px; border-radius: 8px; border: none; background: var(--tg-bg); font-size: 16px; cursor: pointer; }
+
+.summary { padding: 16px; }
+.summary .total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+.field { width: 100%; padding: 12px; border: 1px solid #e3ddd8; border-radius: 12px; font-size: 15px; margin-bottom: 10px; background: var(--tg-bg); color: var(--tg-text); }
+
+.empty { text-align: center; color: var(--tg-hint); padding: 60px 20px; }
+
+/* Заказы */
+.order { background: var(--tg-secondary-bg); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+.order .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #fff; }
+.badge.paid, .badge.processing { background: #e7f5ec; color: #2e7d4f; }
+.badge.new { background: #fdf0e3; color: #b06a18; }
+.muted { color: var(--tg-hint); font-size: 13px; }
+
+/* Нижняя навигация */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0; max-width: 520px; margin: 0 auto;
+  background: var(--tg-bg); border-top: 1px solid #ece6e1;
+  display: flex; justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+}
+.tab { background: none; border: none; cursor: pointer; color: var(--tg-hint); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tab.active { color: var(--accent); }
+.tab .ico { font-size: 20px; }
+.tab .cartbadge { position: absolute; transform: translate(12px,-8px); background: var(--accent); color:#fff; border-radius:999px; font-size:10px; padding:1px 5px; }
+
+.toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); background: #1c1c1e; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 50; }
