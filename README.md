@@ -1,5 +1,7 @@
 # 🌷 FlowerShop — Telegram Mini App для магазина цветов
 
+[![CI](https://github.com/VibeIDEProjects/TgBotFlowerShop/actions/workflows/ci.yml/badge.svg)](https://github.com/VibeIDEProjects/TgBotFlowerShop/actions/workflows/ci.yml)
+
 Полноценный интернет-магазин внутри Telegram: каталог с фото, корзина,
 онлайн-оплата (ЮKassa), личный кабинет и интеграции с **МойСклад** (склад)
 и **amoCRM** (CRM). Архитектура позволяет подменить CRM/склад без переписывания
