@@ -1,6 +1,8 @@
 import { getInitData } from "./telegram";
 
-const API_BASE = (import.meta as any).env?.VITE_API_BASE || "http://localhost:8000";
+// undefined (локальный `npm run dev`) → бьёмся в localhost:8000
+// "" (прод-сборка за reverse-proxy) → тот же origin, запросы идут на /api
+const API_BASE = (import.meta as any).env?.VITE_API_BASE ?? "http://localhost:8000";
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(API_BASE + path, {

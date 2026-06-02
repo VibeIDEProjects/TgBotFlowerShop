@@ -4,8 +4,9 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm install
 COPY . .
-# VITE_API_BASE можно переопределить при сборке: --build-arg VITE_API_BASE=...
-ARG VITE_API_BASE=/
+# VITE_API_BASE по умолчанию пуст → фронт ходит на /api того же домена
+# (за reverse-proxy: nginx в dev-compose или Caddy в проде).
+ARG VITE_API_BASE=""
 ENV VITE_API_BASE=$VITE_API_BASE
 RUN npm run build
 

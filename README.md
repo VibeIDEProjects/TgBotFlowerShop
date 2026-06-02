@@ -66,10 +66,50 @@ TELEGRAM_BOT_TOKEN=...           # реальный токен включает 
 4. Прописать домен бэкенда в `CORS_ORIGINS` и `YOOKASSA_RETURN_URL`.
 5. Настроить вебхук ЮKassa на `POST /api/payments/webhook`.
 
+## Деплой
+
+### Docker-образы (ghcr.io)
+Workflow `.github/workflows/release.yml` собирает и публикует образы в GitHub
+Container Registry при пуше тега `v*` (или вручную из вкладки Actions):
+
+```
+ghcr.io/vibeideprojects/flowershop-backend:<tag>
+ghcr.io/vibeideprojects/flowershop-bot:<tag>
+ghcr.io/vibeideprojects/flowershop-frontend:<tag>
+```
+
+Выпуск версии:
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+> ghcr.io — это хранилище образов, а не среда запуска. Чтобы получить живой
+> магазин, образы нужно где-то запустить (см. ниже).
+
+### Вариант A — VPS + Caddy (авто-HTTPS)
+Готовый прод-стек в `deploy/`: тянет образы из ghcr.io и поднимает Caddy с
+автоматическим Let's Encrypt. Нужен домен, указывающий на сервер, и открытые
+порты 80/443.
+
+```bash
+cd deploy
+cp .env.prod.example .env          # заполнить DOMAIN, TAG, пароль БД
+#   и в общем ../.env: WEBAPP_URL=https://<DOMAIN>, YOOKASSA_RETURN_URL, токен бота
+docker compose -f docker-compose.prod.yml --env-file .env up -d
+```
+Caddy маршрутизирует `/api/*` на бэкенд, остальное — на фронтенд; HTTPS поднимется сам.
+
+### Вариант B — PaaS (Railway / Render / Fly.io)
+Быстрее для демо: HTTPS и домен из коробки. Деплоить можно из этого репозитория
+(каждый сервис — свой Dockerfile) или из опубликованных образов ghcr.io.
+После деплоя пропишите `WEBAPP_URL` на выданный платформой https-домен.
+
+После любого варианта: в @BotFather задайте Web App URL = адрес фронтенда,
+а вебхук ЮKassa — на `https://<домен>/api/payments/webhook`.
+
 ## Что осталось доделать до прод-боя
 - МойСклад `reserve_or_ship`: подставить meta организации/склада конкретного аккаунта (помечено TODO).
 - amoCRM: добавить OAuth refresh токена (сейчас долгоживущий токен).
 - ЮKassa: проверка IP/подписи вебхука, корректные ставки НДС в чеке.
 - Синхронизация каталога по расписанию (Celery/cron) и тянуть картинки товаров из МойСклад.
 - Картинки товаров и медиа — вынести на S3/CDN.
-```

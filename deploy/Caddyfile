@@ -1,0 +1,13 @@
+# Caddy получает TLS-сертификат автоматически (Let's Encrypt) для $DOMAIN.
+# /api/* — на бэкенд, всё остальное — на фронтенд (SPA).
+{$DOMAIN} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:80
+	}
+}

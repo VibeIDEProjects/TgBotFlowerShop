@@ -1,0 +1,69 @@
+# Прод-развёртывание на VPS: образы тянутся из ghcr.io, Caddy даёт авто-HTTPS.
+#
+# Запуск:
+#   cd deploy
+#   cp .env.prod.example .env        # заполнить DOMAIN, TAG; рядом нужен общий ../.env с app-переменными
+#   docker compose -f docker-compose.prod.yml --env-file .env up -d
+#
+# Требования: домен (DOMAIN) указывает A-записью на этот сервер, открыты порты 80 и 443.
+# Образы публикует workflow .github/workflows/release.yml (по тегу v*).
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-flowershop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-flowershop}
+      POSTGRES_DB: ${POSTGRES_DB:-flowershop}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-flowershop}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/${GHCR_OWNER:-vibeideprojects}/flowershop-backend:${TAG:-latest}
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-flowershop}:${POSTGRES_PASSWORD:-flowershop}@db:5432/${POSTGRES_DB:-flowershop}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/${GHCR_OWNER:-vibeideprojects}/flowershop-frontend:${TAG:-latest}
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  bot:
+    image: ghcr.io/${GHCR_OWNER:-vibeideprojects}/flowershop-bot:${TAG:-latest}
+    env_file: ../.env
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
